@@ -50,6 +50,7 @@ The package is `com.axlephysics`, version 0.1.0. Its root is this repository fol
 | `Package/Core` | .NET only, plus `Package/Native` | the engine without any Unity type: worlds, bodies, shapes, joints, queries, contacts |
 | `Package/Unity` | Core, UnityEngine | Unity's names and behaviour: components, the player loop, pose sync, messages |
 | `Package/Unity/Editor` | Unity, Core | collider gizmos in the Scene view |
+| `Package/CodeGen` | .NET, Unity's compilation pipeline | the renaming of message methods in compiled scripts |
 
 `Native` is generated from the Jolt C source. Never edit it by hand; `update-jolt.ps1` replaces it (section 10).
 `Package/Native/VERSION.json` names the binding package, the Jolt version, the source commit and the DLL hash, so source
@@ -219,6 +220,7 @@ hands its errors to the stepping thread.
 | What do the batched queries run? | `Package/Unity/BatchQueries.cs`, `BatchQueries.Shapes.cs` |
 | How are poses moved to and from transforms? | `Package/Unity/PoseSync.cs` |
 | How are collision and trigger messages sent? | `Package/Unity/MessageDispatcher.cs`, `MessageHandlers.cs` |
+| Why is `OnCollisionEnter` called `nCollisionEnter` in a stack trace? | `Package/CodeGen/MessageNames.cs`, `MessagePostProcessor.cs`; for Unity's MSBuild route also `Package/Unity/AxlePhysics.Unity.Build.props` |
 | How are contacts made modifiable? | `Package/Unity/ContactModification.cs`, `ModifiableContactPair.cs` |
 | What does a joint component store, and how is it applied? | `Package/Unity/Joint.cs` and the joint files beside it |
 | What do query shapes do? | `Package/Unity/QueryShapes.cs` |

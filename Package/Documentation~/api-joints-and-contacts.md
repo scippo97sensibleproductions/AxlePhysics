@@ -686,6 +686,27 @@ Method matching, once per script type:
 - `OnJointBreak` breaks this pattern: only the exact expected `float` parameter counts,
   and a wrong signature is quietly skipped (no error log) instead of error-logged.
 
+#### Compiled method names
+
+Unity looks for its own message names in every script. When `OnCollisionEnter` takes a type that is
+not Unity's own `Collision`, Unity logs "Script error: OnCollisionEnter / This message parameter has
+to be of type: Collision" at every code reload. So when Unity compiles your scripts, AxlePhysics takes
+the first letter off these method names in the compiled assembly: `OnCollisionEnter` becomes
+`nCollisionEnter`. Your source files do not change, and the dispatcher finds both names.
+
+Renamed: `OnCollisionEnter`, `OnCollisionStay`, `OnCollisionExit`, `OnTriggerEnter`, `OnTriggerStay`,
+`OnTriggerExit` and `OnControllerColliderHit`, when the method is not static and its only parameter is
+AxlePhysics' own `Collision`, `Collider` or `ControllerColliderHit`.
+
+What you can notice:
+
+- Stack traces and the profiler show the short name.
+- Code that finds such a method by its text name no longer finds it: `SendMessage("OnTriggerEnter", ...)`,
+  `Type.GetMethod("OnTriggerEnter")`, or a `UnityEvent` set to it in the Inspector. Put the work in a method
+  with another name and call that from both places. `nameof(OnTriggerEnter)` has the same limit.
+- A method with a base type as parameter, such as `OnCollisionEnter(object other)`, keeps its name. It is
+  called, and Unity still logs its error.
+
 ### OnJointBreak
 
 When a joint's force or torque magnitude passes a finite `breakForce` or `breakTorque`

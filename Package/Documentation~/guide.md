@@ -394,6 +394,14 @@ Each entry is the exact message, its cause, and its fix.
   or an `OnTrigger...` method with one parameter that is not `Collider` or a base of it.
   Fix: match the parameter type. The method is skipped.
 
+- **Unity logs "Script error: OnCollisionEnter / This message parameter has to be of type: Collision".**
+  Cause: Unity checks the method against its own `Collision`. AxlePhysics prevents this by renaming the method in the
+  compiled assembly ([details](api-joints-and-contacts.md#compiled-method-names)). The message stays for a method whose
+  parameter is a base type such as `object`. Fix: use `Collision` or `Collider` as the parameter type.
+
+- **`SendMessage("OnTriggerEnter", ...)` or reflection does not find the method.**
+  Cause: the same renaming. Fix: put the work in a method with another name, and call that one.
+
 - **An exception in a handler is logged with the handler as context, and dispatch continues.**
   Cause: your `OnCollision...` / `OnTrigger...` code threw.
   Fix: read the log; the other handlers still run.

@@ -1,0 +1,7 @@
+<!-- Unity's MSBuild route imports this file into every project that references AxlePhysics.Unity.
+     It makes the message renaming of Package/CodeGen run there too; the default route finds it by itself. -->
+<Project>
+  <ItemGroup Condition="Exists('$(MSBuildThisFileDirectory)../CodeGen/Unity.AxlePhysics.CodeGen.gen.csproj')">
+    <ILPostProcessorReference Include="$(MSBuildThisFileDirectory)../CodeGen/Unity.AxlePhysics.CodeGen.gen.csproj" />
+  </ItemGroup>
+</Project>

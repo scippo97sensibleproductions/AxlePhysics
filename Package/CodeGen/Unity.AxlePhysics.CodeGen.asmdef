@@ -1,0 +1,16 @@
+{
+    "name": "Unity.AxlePhysics.CodeGen",
+    "rootNamespace": "AxlePhysics.CodeGen",
+    "references": [],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

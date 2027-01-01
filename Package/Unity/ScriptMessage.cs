@@ -12,6 +12,7 @@ internal sealed class ScriptMessage<TArg>(string method)
     private static readonly MethodInfo WrapCoroutineMethod = typeof(ScriptMessage<TArg>).GetMethod(nameof(WrapCoroutine), BindingFlags.NonPublic | BindingFlags.Static);
     private static readonly MethodInfo WrapNoArgVoidMethod = typeof(ScriptMessage<TArg>).GetMethod(nameof(WrapNoArgVoid), BindingFlags.NonPublic | BindingFlags.Static);
     private static readonly MethodInfo WrapNoArgCoroutineMethod = typeof(ScriptMessage<TArg>).GetMethod(nameof(WrapNoArgCoroutine), BindingFlags.NonPublic | BindingFlags.Static);
+    private readonly string _compiledName = method.Substring(1); // what CodeGen/MessageNames.cs makes of it
     private readonly Dictionary<Type, Handler> _cache = new();
 
     /// <summary>True when the script type declares or inherits a usable method with this name.</summary>
@@ -41,7 +42,7 @@ internal sealed class ScriptMessage<TArg>(string method)
             MethodInfo[] methods = t.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
             for (int i = 0; i < methods.Length; i++)
             {
-                if (methods[i].Name != method) continue;
+                if (methods[i].Name != method && methods[i].Name != _compiledName) continue;
                 return MakeHandler(methods[i]);
             }
         }

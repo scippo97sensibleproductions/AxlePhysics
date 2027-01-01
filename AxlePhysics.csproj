@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework><LangVersion>14.0</LangVersion><Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings><AllowUnsafeBlocks>true</AllowUnsafeBlocks><EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Package/Native/*.cs;Package/Core/**/*.cs" /><InternalsVisibleTo Include="AxlePhysics.Tests" />
+    <None Include="Package/Native/win-x64/JoltC.dll" Link="JoltC.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

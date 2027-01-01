@@ -1,0 +1,60 @@
+name: Release tarball
+
+# On a version tag (or manually, with an existing tag name), pack
+# com.axlephysics-<version>.tgz and attach it to that tag's GitHub Release.
+# Installing from the tarball needs no git URL and no SHA-256 git config,
+# unlike the Package Manager's git-URL route into this SHA-256 repository.
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to attach the tarball to (default: v<package.json version>)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  tarball:
+    runs-on: windows-latest
+    steps:
+      # SHA-256 repo: runner git defaults to SHA-1 ("mismatched algorithms"); set the format first.
+      - name: Configure git for SHA-256
+        run: git config --global init.defaultObjectFormat sha256
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - id: tag
+        name: Resolve and verify the release tag
+        shell: pwsh
+        env:
+          TAG_INPUT: ${{ inputs.tag }}
+        run: |
+          $version = (Get-Content Package/package.json -Raw | ConvertFrom-Json).version
+          $tag = if ($env:TAG_INPUT) { $env:TAG_INPUT } else { $env:GITHUB_REF_NAME }
+          if (-not $tag -or $tag -eq 'master') { $tag = "v$version" }
+          if ($tag.TrimStart('v') -ne $version) {
+            Write-Error "tag $tag does not match Package/package.json version $version"
+            exit 1
+          }
+          "name=$tag" >> $env:GITHUB_OUTPUT
+          "version=$version" >> $env:GITHUB_OUTPUT
+      # Only the engine tests run here. The Unity layer (AxlePhysics.Unity) needs Unity's own
+      # libraries, which cannot be installed on a public runner, so its tests stay local.
+      - name: Run engine tests
+        run: dotnet test Tests/AxlePhysics.Tests.csproj -c Release --nologo
+      - name: Pack the tarball
+        shell: pwsh
+        run: ./pack.ps1 -Out dist
+      - name: Attach to the GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.name }}
+          files: dist/*.tgz
+          generate_release_notes: true

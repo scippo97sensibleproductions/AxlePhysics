@@ -1,0 +1,76 @@
+name: Update Jolt
+
+# Every day: when there is a new Jolt or a new commit in our Jolt fork, merge the two, build the library, run the engine tests,
+# check that nothing got slower, commit it, and publish a release with the package archive. When any of that fails, nothing is
+# changed and an issue says why; a merge conflict is resolved in the fork, and the next run goes on from there.
+# The Unity layer cannot be tested here, because it needs Unity's own libraries; the release notes say so.
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: jolt-update
+
+jobs:
+  update:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      # SHA-256 repo: runner git defaults to SHA-1 ("mismatched algorithms"); set the format first.
+      - name: Configure git
+        run: |
+          git config --global init.defaultObjectFormat sha256
+          git config --global core.autocrlf false
+      - uses: actions/checkout@v5
+        with:
+          ref: master
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - id: update
+        name: Take the newest Jolt and test it
+        run: |
+          try { ./auto-update.ps1 | Tee-Object -Variable out | Out-Host; $out | Where-Object { $_ -match '^\w+=' } >> $env:GITHUB_OUTPUT }
+          catch { "$_" | Set-Content "$env:RUNNER_TEMP/problem.md"; throw }
+      - name: Commit
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- Package README.md
+          git commit -m "Jolt ${{ steps.update.outputs.jolt }}"
+          if ($LASTEXITCODE) { exit 1 }
+          git push origin HEAD:master
+      - name: Pack
+        if: steps.update.outputs.release == 'true'
+        run: ./pack.ps1 -Out dist
+      # A tag pushed with the workflow's own token starts no other workflow, so release.yml will not publish it twice.
+      - name: Tag and release
+        if: steps.update.outputs.release == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.update.outputs.version }}
+          target_commitish: master
+          files: dist/*.tgz
+          body: |
+            Automatic update to Jolt ${{ steps.update.outputs.jolt }}. The engine tests pass with it.
+            The Unity layer was not tested automatically: try your game before you keep this version.
+      # One issue at a time: while it is open, the same problem every day adds nothing.
+      - name: Say what went wrong
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $title = 'The automatic Jolt update needs help'; $file = "$env:RUNNER_TEMP/problem.md"
+          if (gh issue list --state open --search "$title in:title" --json number --jq '.[].number') { exit 0 }
+          if (-not (Test-Path $file)) { 'A step after the tests failed.' | Set-Content $file }
+          "`n$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID`n`nFor a merge conflict, see AXLEPHYSICS.md in the Jolt fork. Close this issue when it is solved." | Add-Content $file
+          gh issue create --title $title --body-file $file

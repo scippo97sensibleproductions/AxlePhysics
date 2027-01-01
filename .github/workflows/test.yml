@@ -1,0 +1,27 @@
+name: Tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      # SHA-256 repo: runner git defaults to SHA-1 ("mismatched algorithms"); set the format first.
+      - name: Configure git for SHA-256
+        run: git config --global init.defaultObjectFormat sha256
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      # Only the engine tests run here. The Unity layer (AxlePhysics.Unity) needs Unity's own
+      # libraries, which cannot be installed on a public runner, so its tests stay local.
+      - name: Run engine tests
+        run: dotnet test Tests/AxlePhysics.Tests.csproj -c Release --nologo

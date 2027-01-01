@@ -1,0 +1,7 @@
+bin/
+obj/
+# Written by hand, unlike the ones Unity generates.
+!*.csproj
+TestResults/
+dist/
+*.gen.csproj

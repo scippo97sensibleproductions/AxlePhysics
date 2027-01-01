@@ -1,0 +1,16 @@
+{
+    "name": "AxlePhysics.Unity",
+    "rootNamespace": "AxlePhysics.Unity",
+    "references": [
+        "AxlePhysics"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": true,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

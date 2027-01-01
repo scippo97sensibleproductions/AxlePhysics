@@ -1,0 +1,13 @@
+{
+    "name": "com.axlephysics",
+    "version": "0.1.0",
+    "displayName": "Axle Physics",
+    "description": "Unity's physics API (Rigidbody, colliders, queries, messages) on Jolt instead of PhysX.",
+    "unity": "7000.0",
+    "keywords": ["physics", "jolt", "rigidbody", "collider", "raycast"],
+    "documentationUrl": "https://github.com/scippo97sensibleproductions/AxlePhysics#readme",
+    "changelogUrl": "https://github.com/scippo97sensibleproductions/AxlePhysics/blob/master/Package/CHANGELOG.md",
+    "licensesUrl": "https://github.com/scippo97sensibleproductions/AxlePhysics/blob/master/LICENSE.md",
+    "license": "MIT",
+    "author": { "name": "Scippo97 Sensible Productions" }
+}

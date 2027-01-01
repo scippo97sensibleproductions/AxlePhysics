@@ -1,0 +1,17 @@
+<!-- Runs the Unity layer without Unity. Simple structs come from UnityEngine's own modules; everything that needs the engine comes from FakeUnity,
+     whose types win over the referenced ones because they are source (warning CS0436). An engine call that is not faked crashes the test process. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework><LangVersion>14.0</LangVersion><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks><EnableDefaultCompileItems>false</EnableDefaultCompileItems><IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CS0436;CS0649;CS0067;CS0169;CS0414;MSB3277</NoWarn>
+    <UnityManaged Condition="'$(UnityManaged)' == ''">C:/Program Files/Unity/Hub/Editor/7000.0.0b2/Editor/Data/Managed/UnityEngine</UnityManaged>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Package/Unity/**/*.cs" Exclude="../Package/Unity/Editor/**" /><Compile Include="../FakeUnity/**/*.cs" /><Compile Include="*.cs" />
+    <ProjectReference Include="../AxlePhysics.csproj" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" /><PackageReference Include="xunit" Version="2.9.3" /><PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <Reference Include="$(UnityManaged)/UnityEngine.*Module.dll" Exclude="$(UnityManaged)/UnityEngine.*Physics*.dll;$(UnityManaged)/UnityEngine.VehiclesModule.dll;$(UnityManaged)/UnityEngine.ClothModule.dll" />
+    <Reference Include="$(UnityManaged)/Unity.Scripting.dll" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,51 @@
+name: Build Jolt
+
+# Builds JoltC.dll from source from our Jolt fork with AVX2, runs the engine tests with each build, times them against the
+# library in Package/Native, and puts libraries and timings on a pre-release. It changes nothing in the repository's files.
+# Started by hand, to try something out; jolt-update.yml does the daily updates.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: build-jolt
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      # SHA-256 repo: runner git defaults to SHA-1 ("mismatched algorithms"); set the format first.
+      - name: Configure git for SHA-256
+        run: git config --global init.defaultObjectFormat sha256
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Build
+        run: ./build-jolt.ps1 -Out dist
+      - name: Test and time
+        run: ./compare-jolt.ps1 -Builds dist
+      - id: pack
+        name: Pack
+        if: ${{ !cancelled() && hashFiles('dist/REPORT.md') != '' }}
+        run: |
+          Get-Content dist/REPORT.md | Add-Content $env:GITHUB_STEP_SUMMARY
+          $jolt = (Get-Content Package/Native/VERSION.json -Raw | ConvertFrom-Json).jolt
+          Remove-Item dist/shipped -Recurse
+          Compress-Archive dist/* "joltc-$jolt-win-x64.zip"
+          "jolt=$jolt" >> $env:GITHUB_OUTPUT
+      - name: Publish as a pre-release
+        if: ${{ !cancelled() && steps.pack.outcome == 'success' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: jolt-${{ steps.pack.outputs.jolt }}-build.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: Jolt ${{ steps.pack.outputs.jolt }} test build ${{ github.run_number }}
+          prerelease: true
+          files: joltc-*.zip
+          body_path: dist/REPORT.md

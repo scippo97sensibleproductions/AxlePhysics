@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Problem in Jolt itself
+    url: https://github.com/jrouwe/JoltPhysics/issues
+    about: AxlePhysics problems belong in this repository. Report only problems in Jolt Physics itself at the link.

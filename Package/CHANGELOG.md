@@ -4,6 +4,8 @@ This file lists what each version of AxlePhysics contains.
 
 ## Unreleased
 
+## 0.1.1
+
 ### Fixes
 
 - Unity no longer logs "Script error: OnCollisionEnter / This message parameter has to be of type: Collision" for scripts that use AxlePhysics' types. The message methods get a shorter name in the compiled assembly; source files stay as they are. `SendMessage`, reflection and `UnityEvent` can no longer find these methods by their text name. See "Compiled method names" in `Documentation~/api-joints-and-contacts.md`.

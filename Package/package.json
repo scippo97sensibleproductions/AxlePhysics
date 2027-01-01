@@ -1,6 +1,6 @@
 {
     "name": "com.axlephysics",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "displayName": "Axle Physics",
     "description": "Unity's physics API (Rigidbody, colliders, queries, messages) on Jolt instead of PhysX.",
     "unity": "7000.0",

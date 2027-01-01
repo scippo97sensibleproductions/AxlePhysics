@@ -41,7 +41,7 @@ each version contains.
 
 ## 2. Layers
 
-The package is `com.axlephysics`, version 0.1.0. Its root is this repository folder; the Unity package is the subfolder
+The package is `com.axlephysics`. Its root is this repository folder; the Unity package is the subfolder
 `Package/`. Each layer, with what it may use and what it owns:
 
 | Layer | May use | Owns |

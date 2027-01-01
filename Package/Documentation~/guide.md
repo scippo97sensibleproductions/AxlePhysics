@@ -37,7 +37,7 @@ In short, the switch is:
 2. Point your scripts at AxlePhysics with one alias file per assembly (section 3).
 3. Move prefabs and scenes so their physics components refer to AxlePhysics types (section 4).
 
-AxlePhysics is work in progress, version 0.1.0.
+AxlePhysics is work in progress.
 It runs on Windows x64 only, 3D only, no 2D.
 It was developed on Unity 7000.0.0b2.
 IL2CPP, Burst and other platforms are not verified.
